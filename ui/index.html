@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="icon.png" type="image/png" />
+  <link rel="stylesheet" href="vendor/xterm.css" />
+  <link rel="stylesheet" href="style.css" />
+  <title>Lpanel - 服务器管理面板</title>
+</head>
+<body>
+  <!-- 图标精灵：全内联，无外部依赖 -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-site" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-docker" viewBox="0 0 24 24"><rect x="3" y="11" width="4" height="4"/><rect x="8" y="11" width="4" height="4"/><rect x="13" y="11" width="4" height="4"/><rect x="8" y="6" width="4" height="4"/><path d="M2 16c2 3 5 4 9 4 5 0 9-2 11-6"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-system" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4M9 11h6M9 15h6"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-domain" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+    <symbol id="i-ssl" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="m6 8 4 4-4 4M12 16h6"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24"><path d="m12 2 2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></symbol>
+    <symbol id="i-node" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></symbol>
+    <symbol id="i-task" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9h18l-1-5H4zM4 9v11h16V9M9 20v-6h6v6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16V11a6 6 0 0 0-12 0v5l-2 3h16zM10 22h4"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 19 8 12l7-7"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/></symbol>
+  </svg>
+
+  <!-- 未连接时的独立连接页 -->
+  <div id="connect-view">
+    <div class="connect-panel">
+      <div class="connect-brand">
+        <div class="connect-logo"><img src="icon.png" alt="Lpanel" /></div>
+        <h1>Lpanel</h1>
+        <p>服务器管理面板 · 通过 SSH 连接，服务器无需安装 Agent</p>
+      </div>
+      <div class="connect-card">
+        <div class="connect-head">
+          <span class="connect-title">选择服务器连接</span>
+          <button class="btn primary small" id="conn-add">＋ 添加服务器</button>
+        </div>
+        <div id="connect-error" class="connect-error" hidden></div>
+        <div id="conn-server-list"></div>
+        <div class="connect-tip">每次仅保持一个连接，切换服务器时会自动断开当前连接</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
+    <!-- 左侧导航 -->
+    <aside id="sidebar">
+      <div class="brand">
+        <img class="brand-icon" src="icon.png" alt="Lpanel" />
+        <span class="brand-name">Lpanel</span>
+      </div>
+      <nav id="nav-menu"></nav>
+      <div class="sidebar-foot">
+        <button class="side-tool" title="收起侧栏"><svg><use href="#i-chevron"/></svg></button>
+      </div>
+    </aside>
+
+    <!-- 右侧主体 -->
+    <div id="workspace">
+      <!-- 顶部条 -->
+      <header id="topbar">
+        <div class="top-left">
+          <div class="server-switch" id="server-switch">
+            <button class="server-trigger" id="server-trigger" title="切换服务器">
+              <svg class="srv-icon"><use href="#i-node"/></svg>
+              <span class="server-label" id="server-label">未添加服务器</span>
+              <svg class="srv-caret"><use href="#i-chevron"/></svg>
+            </button>
+            <div class="server-dropdown" id="server-dropdown" hidden>
+              <div class="dropdown-title">服务器列表</div>
+              <div id="server-list"></div>
+              <button class="dropdown-add" id="btn-add-server">＋ 添加服务器</button>
+              <button class="dropdown-edit" id="btn-edit-server">编辑当前服务器</button>
+              <button class="dropdown-disconnect" id="btn-disconnect">断开当前连接</button>
+            </div>
+          </div>
+          <span class="os-tag"><span id="os-label">--</span></span>
+        </div>
+        <div class="top-right">
+          <button class="top-icon" id="btn-theme" title="切换主题"><svg><use href="#i-theme"/></svg></button>
+          <span class="version">v0.9</span>
+          <button class="top-btn">更新</button>
+          <button class="top-btn" id="btn-reboot">重启</button>
+        </div>
+      </header>
+
+      <!-- 内容区 -->
+      <main id="content">
+        <section id="page-home">
+        <!-- 刷新状态条 -->
+        <div class="refresh-bar">
+          <div class="refresh-left">
+            <span class="live-dot"></span>
+            <span class="refresh-label" id="refresh-label">实时监控中</span>
+            <span class="refresh-sep">·</span>
+            <span>服务器时间 <b id="server-time">--</b></span>
+            <span class="refresh-sep">·</span>
+            <span>最后更新 <b id="last-update">--:--:--</b></span>
+          </div>
+          <div class="refresh-right">
+            <label for="refresh-interval">刷新间隔</label>
+            <select id="refresh-interval">
+              <option value="3000">3 秒</option>
+              <option value="5000">5 秒</option>
+              <option value="10000" selected>10 秒</option>
+              <option value="30000">30 秒</option>
+            </select>
+            <button class="btn small" id="btn-refresh">立即刷新</button>
+          </div>
+        </div>
+
+        <!-- 第一行：状态卡片 -->
+        <section class="metrics-row">
+          <div class="card metric-card">
+            <div class="metric-title">负载</div>
+            <div class="ring" id="ring-load" style="--pct:0;--ring-color:var(--green)">
+              <div class="ring-inner"><span class="ring-value">0</span><span class="ring-unit">%</span></div>
+            </div>
+            <div class="metric-sub" id="metric-load-sub">等待数据</div>
+          </div>
+          <div class="card metric-card">
+            <div class="metric-title">CPU</div>
+            <div class="ring" id="ring-cpu" style="--pct:0;--ring-color:var(--green)">
+              <div class="ring-inner"><span class="ring-value">0</span><span class="ring-unit">%</span></div>
+            </div>
+            <div class="metric-sub" id="metric-cpu-sub">等待数据</div>
+          </div>
+          <div class="card metric-card">
+            <div class="metric-title">内存</div>
+            <div class="ring" id="ring-mem" style="--pct:0;--ring-color:var(--green)">
+              <div class="ring-inner"><span class="ring-value">0</span><span class="ring-unit">%</span></div>
+            </div>
+            <div class="metric-sub" id="metric-mem-sub">等待数据</div>
+          </div>
+          <div class="card disk-card">
+            <div class="metric-title">磁盘</div>
+            <div class="disk-body">
+              <div class="disk-list" id="disk-list"></div>
+              <div class="ring ring-disk" id="ring-disk" style="--pct:0;--ring-color:var(--green)">
+                <div class="ring-inner"><span class="ring-value">0</span><span class="ring-unit">%</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 第二行：系统信息 / 网络信息 / 运行概览 -->
+        <section class="info-row">
+          <div class="card info-card">
+            <div class="card-head"><span class="card-title">系统信息</span><span class="card-hint" id="sys-host"></span></div>
+            <div class="kv-list" id="sys-info"></div>
+          </div>
+          <div class="card info-card">
+            <div class="card-head"><span class="card-title">网络信息</span><span class="card-hint" id="net-iface"></span></div>
+            <div class="kv-list" id="net-info"></div>
+          </div>
+          <div class="card info-card">
+            <div class="card-head"><span class="card-title">运行概览</span><span class="card-hint" id="run-time"></span></div>
+            <div class="kv-list" id="run-info"></div>
+          </div>
+        </section>
+
+        <!-- 第三行：流量曲线 + 服务状态 -->
+        <section class="bottom-row">
+          <div class="card traffic-card">
+            <div class="card-head">
+              <div class="tabs"><button class="tab active" data-tab="flow">流量</button><button class="tab" data-tab="io">磁盘IO</button></div>
+              <select class="mini-select" id="net-select"><option value="all">所有网卡</option></select>
+              <select class="mini-select" id="disk-select" hidden><option value="all">所有磁盘</option></select>
+            </div>
+            <div class="traffic-stats" id="traffic-stats">
+              <span><i class="dot green"></i><span id="label-up">上行</span> <b id="stat-up">--</b></span>
+              <span><i class="dot orange"></i><span id="label-down">下行</span> <b id="stat-down">--</b></span>
+              <span id="stat-extra1-wrap">总发送 <b id="stat-tx">--</b></span>
+              <span id="stat-extra2-wrap">总接收 <b id="stat-rx">--</b></span>
+            </div>
+            <div class="chart-wrap"><svg id="traffic-chart" viewBox="0 0 520 150" preserveAspectRatio="none"></svg></div>
+          </div>
+
+          <div class="card service-card">
+            <div class="card-head"><span class="card-title">服务状态</span><span class="card-hint" id="service-summary"></span></div>
+            <div class="service-list" id="service-list"></div>
+          </div>
+        </section>
+        </section><!-- /page-home -->
+
+        <!-- 网站页 -->
+        <section id="page-site" class="page" hidden>
+          <!-- nginx 工具条 -->
+          <div class="card site-toolbar">
+            <div class="site-toolbar-left">
+              <div class="add-site-wrap" id="add-site-wrap">
+                <button class="btn primary" id="btn-add-site">＋ 添加项目</button>
+                <div class="add-site-menu" id="add-site-menu" hidden>
+                  <button data-kind="html">HTML 项目</button>
+                  <button data-kind="proxy">反向代理</button>
+                </div>
+              </div>
+              <span class="nginx-badge" id="nginx-badge" hidden title="Lpanel 独立安装（/Lpanel/nginx），systemd 服务管理，与系统自带 nginx 互不影响">
+                <svg><use href="#i-node"/></svg><b id="nginx-version">Nginx</b><i class="nginx-dot" id="nginx-dot"></i>
+              </span>
+              <button class="btn primary" id="btn-nginx-install" hidden title="源码编译安装到 /Lpanel/nginx，systemd 开机自启，独立于系统自带 nginx">安装 Nginx</button>
+            </div>
+            <div class="site-toolbar-right" id="nginx-actions" hidden>
+              <button class="btn small" data-nginx="reload">重载</button>
+              <button class="btn small" data-nginx="restart">重启</button>
+              <button class="btn small" data-nginx="stop">停止</button>
+              <button class="btn small" id="btn-nginx-upgrade" title="重新编译安装新版本，站点配置自动保留">升级</button>
+              <button class="btn small danger" id="btn-nginx-uninstall">卸载</button>
+              <button class="btn small" id="btn-main-conf">编辑根配置</button>
+              <button class="btn small" id="btn-ssl-certs" title="SSL 证书夹：添加证书并部署到站点">SSL 证书</button>
+            </div>
+          </div>
+
+          <!-- 站点列表 -->
+          <div class="card site-table-card">
+            <table class="site-table" id="site-table">
+              <thead>
+                <tr><th>项目名称</th><th>状态</th><th>类型</th><th>根目录 / 代理地址</th><th>绑定域名</th><th>备注</th><th>SSL证书</th><th>操作</th></tr>
+              </thead>
+              <tbody id="site-tbody"></tbody>
+            </table>
+            <div class="site-empty" id="site-empty" hidden>列表为空，点击"添加项目"创建第一个网站</div>
+            <div class="site-count" id="site-count">共 0 个</div>
+          </div>
+        </section>
+
+        <section id="page-docker" class="page" hidden>
+          <div class="docker-subnav" id="docker-subnav">
+            <button class="active" data-tab="overview">总览</button>
+            <button data-tab="containers">容器</button>
+            <button data-tab="images">本地镜像</button>
+            <button data-tab="compose">容器编排</button>
+            <button data-tab="networks">网络</button>
+            <button data-tab="volumes">存储卷</button>
+            <button data-tab="settings">设置</button>
+          </div>
+
+          <!-- 总览 -->
+          <div class="docker-pane" id="docker-pane-overview">
+            <div class="card dock-ov-card">
+              <div class="dock-ov-title">资源概览</div>
+              <div class="dock-ov-grid" id="docker-ov-grid"></div>
+              <div class="connect-error" id="docker-ov-error" hidden></div>
+            </div>
+            <div class="card">
+              <div class="dock-ov-title dock-list-head">
+                <span>容器列表</span>
+                <span class="dock-list-tools">
+                  <select class="mini-select" id="docker-state-filter">
+                    <option value="">全部</option>
+                    <option value="running">运行中</option>
+                    <option value="exited">已停止</option>
+                    <option value="paused">已暂停</option>
+                  </select>
+                  <input type="text" class="dock-search" id="docker-search" placeholder="搜索容器名或镜像名" />
+                  <button class="btn small" id="docker-refresh">刷新</button>
+                </span>
+              </div>
+              <div class="dock-ct-grid" id="docker-ct-grid"></div>
+              <div class="fm-empty" id="docker-ct-empty" hidden>暂无匹配的容器</div>
+            </div>
+          </div>
+
+          <!-- 容器 -->
+          <div class="docker-pane" id="docker-pane-containers" hidden>
+            <div class="card">
+              <div class="dock-toolbar">
+                <button class="btn primary" id="docker-ct-create">创建容器</button>
+                <button class="btn" id="docker-ct-prune">清理容器</button>
+                <span class="dock-toolbar-spacer"></span>
+                <input type="text" class="dock-search" id="docker-ct-search" placeholder="请输入容器名、ID、容器镜像" />
+              </div>
+              <div class="dock-table-wrap">
+                <table class="dock-table">
+                  <thead><tr>
+                    <th class="fm-check"><input type="checkbox" id="docker-ct-all" /></th>
+                    <th>容器名</th><th>容器ID</th><th>状态</th><th>镜像</th><th>端口(主机 -&gt; 容器)</th><th>操作</th>
+                  </tr></thead>
+                  <tbody id="docker-ct-tbody"></tbody>
+                </table>
+                <div class="fm-empty" id="docker-ct2-empty" hidden>暂无容器</div>
+              </div>
+              <div class="dock-foot">
+                <div class="dock-batch">
+                  <select class="mini-select" id="docker-batch-op">
+                    <option value="">请选择批量操作</option>
+                    <option value="start">批量启动</option>
+                    <option value="stop">批量停止</option>
+                    <option value="rm">批量删除</option>
+                  </select>
+                  <button class="btn small primary" id="docker-batch-run">批量操作</button>
+                </div>
+                <div class="dock-pager" id="docker-pager"></div>
+                <div class="dock-page-info">
+                  <select class="mini-select" id="docker-page-size">
+                    <option value="10">10条/页</option><option value="20">20条/页</option><option value="50">50条/页</option>
+                  </select>
+                  <span id="docker-page-total">共 0 条</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 本地镜像 -->
+          <div class="docker-pane" id="docker-pane-images" hidden>
+            <div class="card">
+              <div class="dock-toolbar">
+                <button class="btn primary" id="docker-image-pull">从仓库中获取</button>
+                <button class="btn" id="docker-image-import">导入镜像</button>
+                <button class="btn" id="docker-image-build">构建镜像</button>
+                <button class="btn" id="docker-image-prune">清理镜像</button>
+                <span class="dock-toolbar-spacer"></span>
+                <input type="text" class="dock-search" id="docker-img-search" placeholder="镜像名、ID、使用的容器" />
+              </div>
+              <div class="dock-table-wrap">
+                <table class="dock-table">
+                  <thead><tr>
+                    <th class="fm-check"><input type="checkbox" id="docker-img-all" /></th>
+                    <th>ID</th><th>镜像名</th><th>大小</th><th>创建时间</th><th>使用镜像的容器</th><th>操作</th>
+                  </tr></thead>
+                  <tbody id="docker-img-tbody"></tbody>
+                </table>
+                <div class="fm-empty" id="docker-img-empty" hidden>暂无镜像</div>
+              </div>
+              <div class="dock-foot">
+                <div class="dock-batch">
+                  <select class="mini-select" id="docker-img-batch-op">
+                    <option value="">请选择批量操作</option>
+                    <option value="rm">批量删除</option>
+                  </select>
+                  <button class="btn small primary" id="docker-img-batch-run">批量操作</button>
+                </div>
+                <div class="dock-pager" id="docker-img-pager"></div>
+                <div class="dock-page-info">
+                  <select class="mini-select" id="docker-img-page-size">
+                    <option value="10">10条/页</option><option value="20">20条/页</option><option value="50">50条/页</option>
+                  </select>
+                  <span id="docker-img-page-total">共 0 条</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 容器编排 -->
+          <div class="docker-pane" id="docker-pane-compose" hidden>
+            <div class="dock-comp-layout">
+              <!-- 左：项目列表 -->
+              <div class="card dock-comp-left">
+                <div class="dock-toolbar compact">
+                  <button class="btn primary small" id="docker-comp-add">添加容器编排</button>
+                  <button class="btn small" id="docker-comp-tpl">编排模板</button>
+                </div>
+                <input type="text" class="dock-search dock-comp-search" id="docker-comp-search" placeholder="请输入关键字" />
+                <div class="dock-comp-list" id="docker-comp-list"></div>
+                <div class="dock-foot"><button class="btn small" id="docker-comp-refresh">刷新</button></div>
+              </div>
+              <!-- 中：详情 -->
+              <div class="dock-comp-main">
+                <div class="card dock-comp-head" id="docker-comp-head">
+                  <div class="dock-comp-hint">从左侧选择一个编排项目查看详情</div>
+                </div>
+                <div class="card dock-comp-sec" id="docker-comp-cts-card" hidden>
+                  <div class="dock-ov-title">容器列表</div>
+                  <div class="dock-comp-cts" id="docker-comp-cts"></div>
+                </div>
+                <div class="card dock-comp-sec" id="docker-comp-log-card" hidden>
+                  <div class="dock-ov-title">编排日志</div>
+                  <pre class="install-log dock-comp-log" id="docker-comp-log"></pre>
+                </div>
+              </div>
+              <!-- 右：配置文件 -->
+              <div class="card dock-comp-conf">
+                <div class="dock-ov-title">配置文件 <span class="card-hint dock-mono" id="docker-comp-file"></span></div>
+                <textarea class="conf-editor dock-comp-editor" id="docker-comp-yaml" rows="12" spellcheck="false" placeholder="docker-compose 编排文件内容"></textarea>
+                <div class="dock-ov-title dock-ov-title-sm">.env</div>
+                <textarea class="conf-editor dock-comp-editor" id="docker-comp-env" rows="5" spellcheck="false" placeholder="同目录 .env 文件内容（不存在时保存将创建）"></textarea>
+                <div class="pane-foot"><button class="btn primary small" id="docker-comp-save">保存</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 网络 -->
+          <div class="docker-pane" id="docker-pane-networks" hidden>
+            <div class="card">
+              <div class="dock-toolbar">
+                <button class="btn primary" id="docker-net-add">添加网络</button>
+                <button class="btn" id="docker-net-prune">清理网络</button>
+                <span class="dock-toolbar-spacer"></span>
+                <input type="text" class="dock-search" id="docker-net-search" placeholder="请输入网络名" />
+              </div>
+              <div class="dock-table-wrap">
+                <table class="dock-table">
+                  <thead><tr>
+                    <th class="fm-check"><input type="checkbox" id="docker-net-all" /></th>
+                    <th>网络名</th><th>设备</th><th>ipv4网络号</th><th>ipv4网关</th><th>范围</th><th>创建时间</th><th>操作</th>
+                  </tr></thead>
+                  <tbody id="docker-net-tbody"></tbody>
+                </table>
+                <div class="fm-empty" id="docker-net-empty" hidden>暂无网络</div>
+              </div>
+              <div class="dock-foot">
+                <div class="dock-batch">
+                  <select class="mini-select" id="docker-net-batch-op">
+                    <option value="">请选择批量操作</option>
+                    <option value="rm">批量删除</option>
+                  </select>
+                  <button class="btn small primary" id="docker-net-batch-run">批量操作</button>
+                </div>
+                <div class="dock-pager" id="docker-net-pager"></div>
+                <div class="dock-page-info">
+                  <select class="mini-select" id="docker-net-page-size">
+                    <option value="10">10条/页</option><option value="20">20条/页</option><option value="50">50条/页</option>
+                  </select>
+                  <span id="docker-net-page-total">共 0 条</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 存储卷 -->
+          <div class="docker-pane" id="docker-pane-volumes" hidden>
+            <div class="card">
+              <div class="dock-toolbar">
+                <button class="btn primary" id="docker-vol-add">添加存储卷</button>
+                <button class="btn" id="docker-vol-prune">清理存储卷</button>
+                <span class="dock-toolbar-spacer"></span>
+                <input type="text" class="dock-search" id="docker-vol-search" placeholder="请输入存储卷名或容器名" />
+              </div>
+              <div class="dock-table-wrap">
+                <table class="dock-table">
+                  <thead><tr>
+                    <th class="fm-check"><input type="checkbox" id="docker-vol-all" /></th>
+                    <th>存储卷</th><th>挂载点</th><th>所属容器</th><th>设备</th><th>创建时间</th><th>标签</th><th>操作</th>
+                  </tr></thead>
+                  <tbody id="docker-vol-tbody"></tbody>
+                </table>
+                <div class="fm-empty" id="docker-vol-empty" hidden>暂无存储卷</div>
+              </div>
+              <div class="dock-foot">
+                <div class="dock-batch">
+                  <select class="mini-select" id="docker-vol-batch-op">
+                    <option value="">请选择批量操作</option>
+                    <option value="rm">批量删除</option>
+                  </select>
+                  <button class="btn small primary" id="docker-vol-batch-run">批量操作</button>
+                </div>
+                <div class="dock-pager" id="docker-vol-pager"></div>
+                <div class="dock-page-info">
+                  <select class="mini-select" id="docker-vol-page-size">
+                    <option value="10">10条/页</option><option value="20">20条/页</option><option value="50">50条/页</option>
+                  </select>
+                  <span id="docker-vol-page-total">共 0 条</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 设置 -->
+          <div class="docker-pane" id="docker-pane-settings" hidden>
+            <div class="card">
+              <div class="set-row"><label>服务状态</label>
+                <div class="set-ctl">
+                  <span class="set-status" id="docker-set-state">--</span>
+                  <button class="btn small" id="docker-svc-stop">停止</button>
+                  <button class="btn small" id="docker-svc-restart">重启</button>
+                  <button class="btn small" id="docker-set-refresh">刷新</button>
+                </div>
+              </div>
+              <div class="set-row"><label>加速URL</label>
+                <div class="set-ctl">
+                  <input class="set-input wide" id="docker-set-mirrors" placeholder="加速地址，多个用逗号分隔" />
+                  <button class="btn small primary" id="docker-set-mirror-save">设置</button>
+                  <span class="set-hint">*拉取镜像异常时配置加速地址，如 https://docker.1ms.run，多个用逗号分隔</span>
+                </div>
+              </div>
+              <div class="set-row"><label>docker compose</label>
+                <div class="set-ctl">
+                  <input class="set-input wide" id="docker-set-compose" readonly />
+                  <span class="set-hint" id="docker-set-compose-v"></span>
+                </div>
+              </div>
+              <div class="set-row"><label>私有仓库</label>
+                <div class="set-ctl">
+                  <textarea class="set-input" id="docker-set-reg" rows="3" placeholder="Docker私有仓库地址，每行一个"></textarea>
+                  <button class="btn small primary" id="docker-set-reg-save">修改</button>
+                  <span class="set-hint">*拉取私有仓库镜像时使用的地址，每行一个</span>
+                </div>
+              </div>
+              <div class="set-row"><label>日志切割</label>
+                <div class="set-ctl">
+                  <input type="checkbox" class="lp-switch" id="docker-set-logsw" />
+                  <button class="btn small primary" id="docker-set-log-btn">设置</button>
+                  <span class="set-hint" id="docker-set-log-hint">*切超文件大小50MB，保留份数3</span>
+                </div>
+              </div>
+              <div class="set-row"><label>ipv6</label>
+                <div class="set-ctl">
+                  <input type="checkbox" class="lp-switch" id="docker-set-ipv6" />
+                  <button class="btn small primary" id="docker-set-ipv6-btn">ipv6地址配置</button>
+                  <span class="set-hint">*此ipv6范围将会在默认的bridge网络中使用，启用或关闭ipv6后需要重启docker</span>
+                </div>
+              </div>
+              <div class="set-row"><label>iptables</label>
+                <div class="set-ctl">
+                  <input type="checkbox" class="lp-switch" id="docker-set-iptables" />
+                  <span class="set-hint">*Docker 对 iptables 规则的自动配置</span>
+                </div>
+              </div>
+              <div class="set-row"><label>live_restore</label>
+                <div class="set-ctl">
+                  <input type="checkbox" class="lp-switch" id="docker-set-live" />
+                  <span class="set-hint">*开启后Docker守护进程发生意外停机或崩溃时保留正在运行的容器状态</span>
+                </div>
+              </div>
+              <div class="set-row"><label>cgroup driver</label>
+                <div class="set-ctl">
+                  <label class="set-radio"><input type="radio" name="dock-cg" value="cgroupfs" /> cgroupfs</label>
+                  <label class="set-radio"><input type="radio" name="dock-cg" value="systemd" /> systemd</label>
+                </div>
+              </div>
+              <div class="set-row"><label>配置文件</label>
+                <div class="set-ctl">
+                  <button class="btn small primary" id="docker-set-daemon-btn">打开配置文件</button>
+                </div>
+              </div>
+              <div class="set-row"><label>Docker代理</label>
+                <div class="set-ctl">
+                  <input type="checkbox" class="lp-switch" id="docker-set-proxysw" />
+                  <button class="btn small primary" id="docker-set-proxy-btn">设置代理</button>
+                </div>
+              </div>
+              <div class="set-row"><label>卸载Docker</label>
+                <div class="set-ctl">
+                  <button class="btn small danger" id="docker-set-uninstall">卸载</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="kv-list" id="docker-info-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 监控日志 -->
+        <section id="page-monitor" class="page" hidden>
+          <div class="card">
+            <div class="mon-toolbar">
+              <span class="mon-label">开启监控</span>
+              <input type="checkbox" class="lp-switch" id="mon-switch" />
+              <span class="mon-sep"></span>
+              <span class="mon-label">保存天数：</span>
+              <input type="number" id="mon-days" class="set-input mon-days" min="1" max="3650" />
+              <span class="mon-label">天</span>
+              <button class="btn small" id="mon-days-save">修改</button>
+              <span class="mon-sep"></span>
+              <span class="mon-label">监控日志大小：<b id="mon-size">--</b></span>
+              <button class="btn small danger" id="mon-clear">清空记录</button>
+            </div>
+            <div class="mon-toolbar">
+              <button class="mon-range active" data-range="today">今天</button>
+              <button class="mon-range" data-range="yesterday">昨天</button>
+              <button class="mon-range" data-range="7day">最近七天</button>
+              <button class="mon-range" data-range="custom">自定义时间</button>
+              <input type="date" id="mon-date-start" class="set-input mon-date" hidden />
+              <input type="date" id="mon-date-end" class="set-input mon-date" hidden />
+              <button class="btn small primary" id="mon-custom-apply" hidden>查询</button>
+              <span class="mon-hint" id="mon-state"></span>
+            </div>
+          </div>
+          <div class="card" id="mon-no-data" hidden>
+            <div class="connect-error" id="mon-no-data-text">暂无监控数据：开启监控后每分钟自动采集一次，稍等片刻再查看</div>
+          </div>
+          <div class="card mon-chart-card">
+            <div class="mon-chart-head"><span class="mon-title">平均负载</span><div class="mon-legend" id="mon-legend-load"></div></div>
+            <div class="mon-two">
+              <div><div class="mon-sub">资源使用率(%)</div><svg id="mon-ch-usage" class="mon-svg" viewBox="0 0 560 210"></svg>
+                <svg id="mon-br-usage" class="mon-brush" preserveAspectRatio="none" viewBox="0 0 560 34"></svg></div>
+              <div><div class="mon-sub">负载详情</div><svg id="mon-ch-load" class="mon-svg" viewBox="0 0 560 210"></svg>
+                <svg id="mon-br-load" class="mon-brush" preserveAspectRatio="none" viewBox="0 0 560 34"></svg></div>
+            </div>
+          </div>
+          <div class="mon-grid2">
+            <div class="card mon-chart-card">
+              <div class="mon-chart-head"><span class="mon-title">CPU</span><div class="mon-legend" id="mon-legend-cpu"></div></div>
+              <svg id="mon-ch-cpu" class="mon-svg" viewBox="0 0 560 210"></svg>
+                <svg id="mon-br-cpu" class="mon-brush" preserveAspectRatio="none" viewBox="0 0 560 34"></svg>
+            </div>
+            <div class="card mon-chart-card">
+              <div class="mon-chart-head"><span class="mon-title">内存</span><div class="mon-legend" id="mon-legend-mem"></div></div>
+              <svg id="mon-ch-mem" class="mon-svg" viewBox="0 0 560 210"></svg>
+                <svg id="mon-br-mem" class="mon-brush" preserveAspectRatio="none" viewBox="0 0 560 34"></svg>
+            </div>
+            <div class="card mon-chart-card">
+              <div class="mon-chart-head">
+                <span class="mon-title">磁盘 IO</span>
+                <select id="mon-disk-unit" class="set-input mon-unit"><option value="kb">KB/s</option><option value="iops">次/s</option></select>
+                <div class="mon-legend" id="mon-legend-disk"></div>
+              </div>
+              <svg id="mon-ch-disk" class="mon-svg" viewBox="0 0 560 210"></svg>
+                <svg id="mon-br-disk" class="mon-brush" preserveAspectRatio="none" viewBox="0 0 560 34"></svg>
+            </div>
+            <div class="card mon-chart-card">
+              <div class="mon-chart-head">
+                <span class="mon-title">网络 IO</span>
+                <select id="mon-net-unit" class="set-input mon-unit"><option value="kb">KB/s</option><option value="mb">MB/s</option></select>
+                <div class="mon-legend" id="mon-legend-net"></div>
+              </div>
+              <svg id="mon-ch-net" class="mon-svg" viewBox="0 0 560 210"></svg>
+                <svg id="mon-br-net" class="mon-brush" preserveAspectRatio="none" viewBox="0 0 560 34"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 系统 ============ -->
+        <section id="page-system" class="page" hidden>
+          <div class="docker-subnav" id="system-subnav">
+            <button data-tab="firewall" class="active">系统防火墙</button>
+            <button data-tab="ssh">SSH管理</button>
+            <button data-tab="fail2ban">fail2ban防攻击</button>
+            <button data-tab="repo">软件源</button>
+          </div>
+
+          <div class="card" id="fw-card">
+            <div class="fw-topbar">
+              <span class="mon-label">防火墙开关</span>
+              <input type="checkbox" class="lp-switch" id="fw-switch" />
+              <span class="mon-sep"></span>
+              <span class="mon-label">禁ping</span>
+              <input type="checkbox" class="lp-switch" id="fw-ping" />
+              <span class="mon-hint" id="fw-state"></span>
+            </div>
+
+            <div class="fw-count-tabs">
+              <button class="fw-tab active" data-type="port">端口规则: <b id="fw-count-port">0</b></button>
+              <button class="fw-tab" data-type="ip">IP规则: <b id="fw-count-ip">0</b></button>
+            </div>
+
+            <div class="fw-toolbar">
+              <button class="btn small primary" id="fw-add">添加端口规则</button>
+              <button class="btn small" id="fw-export">导出规则</button>
+              <button class="btn small" id="fw-import">导入规则</button>
+              <input type="file" id="fw-import-file" accept=".json" hidden />
+              <select class="mini-select" id="fw-ver">
+                <option value="all">全部规则</option>
+                <option value="4">仅IPv4</option>
+                <option value="6">仅IPv6</option>
+              </select>
+              <input type="text" class="dock-search" id="fw-search" placeholder="请输入端口/来源/备注搜索" />
+            </div>
+
+            <div id="fw-list-wrap">
+              <table class="dock-table">
+                <thead id="fw-thead"></thead>
+                <tbody id="fw-tbody"></tbody>
+              </table>
+              <div class="fw-empty" id="fw-empty" hidden>
+                <div class="fw-empty-icon">⚠</div>
+                <div class="fw-empty-text" id="fw-empty-text">未开启防火墙，请点击开启</div>
+              </div>
+
+              <div class="fw-foot">
+                <select class="mini-select" id="fw-batch-op">
+                  <option value="">请选择批量操作</option>
+                  <option value="del">删除</option>
+                </select>
+                <button class="btn small primary" id="fw-batch-run">批量操作</button>
+                <div class="dock-pager" id="fw-pager"></div>
+                <select class="mini-select" id="fw-page-size">
+                  <option value="10">10条/页</option>
+                  <option value="20" selected>20条/页</option>
+                  <option value="50">50条/页</option>
+                </select>
+                <span class="fw-total" id="fw-page-total">共 0 条</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SSH 管理 -->
+          <div class="card" id="ssh-card" hidden>
+            <div class="ssh-top-grid">
+              <div class="ssh-svc-box">
+                <div class="ssh-svc-head"><span class="dock-ov-title">SSH服务</span>
+                  <input type="checkbox" class="lp-switch" id="ssh-svc-switch" /></div>
+                <div class="ssh-badge ok" id="ssh-svc-badge">SSH服务已启用</div>
+                <div class="ssh-svc-state">当前状态: <span id="ssh-svc-state">--</span></div>
+              </div>
+              <div class="ssh-stat-box">
+                <div class="ssh-stat-nums">
+                  <div class="ssh-stat succ"><b id="ssh-stat-succ">0</b><span>SSH成功登录</span></div>
+                  <div class="ssh-stat fail"><b id="ssh-stat-fail">0</b><span>SSH失败尝试</span></div>
+                </div>
+                <div class="ssh-stat-rows" id="ssh-stat-rows"></div>
+              </div>
+            </div>
+
+            <div class="fw-count-tabs">
+              <button class="fw-tab active" data-sshtab="base">基础设置</button>
+              <button class="fw-tab" data-sshtab="users">SSH系统账号管理</button>
+              <button class="fw-tab" data-sshtab="logs">SSH登录日志</button>
+            </div>
+
+            <!-- 基础设置 -->
+            <div id="ssh-pane-base">
+              <div class="ssh-block">
+                <div class="dock-ov-title">SSH基础设置</div>
+                <div class="ssh-set-row">
+                  <span class="ssh-set-label">SSH密码登录</span>
+                  <input type="checkbox" class="lp-switch" id="ssh-pw-auth" />
+                  <span class="ssh-set-hint">允许使用密码进行SSH登录</span>
+                </div>
+                <div class="ssh-set-row">
+                  <span class="ssh-set-label">SSH密钥登录</span>
+                  <input type="checkbox" class="lp-switch" id="ssh-key-auth" />
+                  <span class="ssh-set-hint">允许使用密钥进行SSH登录</span>
+                </div>
+                <div class="ssh-set-row">
+                  <span class="ssh-set-label">SSH端口</span>
+                  <div class="ssh-port-inputs">
+                    <input type="text" id="ssh-port" value="22" class="ssh-port-input" />
+                    <button class="btn small" id="ssh-port-refresh" title="重新读取当前端口">⟳</button>
+                    <button class="btn small primary" id="ssh-port-save">保存</button>
+                  </div>
+                  <span class="ssh-set-hint">当前SSH协议所使用的端口，默认为22</span>
+                </div>
+              </div>
+
+              <div class="ssh-block">
+                <div class="dock-ov-title">Root设置</div>
+                <div class="ssh-set-label">Root密码登录设置</div>
+                <select id="ssh-root-login" class="set-input ssh-select">
+                  <option value="yes">yes - 允许密码及其他方式登录</option>
+                  <option value="without-password">without password - 只允许密钥登录</option>
+                  <option value="no">no - 禁止Root账号登录</option>
+                </select>
+                <div class="ssh-set-label">Root密码</div>
+                <div class="ssh-port-inputs">
+                  <input type="password" id="ssh-root-pass" placeholder="请输入新密码" class="ssh-port-input" autocomplete="new-password" />
+                  <button class="btn small primary" id="ssh-root-pass-reset">重置</button>
+                </div>
+                <span class="ssh-tag-warn">修改密码会进行密码检测</span>
+                <div class="ssh-set-hint">建议使用复杂度高的密码，修改后请及时保存，刷新页面会清空密码框</div>
+                <div class="ssh-set-label">Root密钥</div>
+                <div class="ssh-port-inputs">
+                  <button class="btn small" id="ssh-key-view">查看密钥</button>
+                  <button class="btn small" id="ssh-key-download">下载</button>
+                  <span class="ssh-set-hint">推荐使用密钥登录，关闭密码，安全性更高</span>
+                </div>
+              </div>
+
+              <div class="ssh-block">
+                <div class="dock-ov-title">安全功能</div>
+                <div class="ssh-set-row">
+                  <span class="ssh-set-label">SSH安全防护</span>
+                  <input type="checkbox" class="lp-switch" id="ssh-f2b-switch" />
+                  <button class="btn small" id="ssh-f2b-config">配置</button>
+                  <button class="btn small" id="ssh-f2b-logs">日志</button>
+                </div>
+                <div class="ssh-set-hint">综合fail2ban服务自动阻止恶意IP地址的攻击、暴力破解等行为；首次安装后，请手动刷新页面</div>
+              </div>
+            </div>
+
+            <!-- 账号管理 -->
+            <div id="ssh-pane-users" hidden>
+              <div class="fw-toolbar">
+                <button class="btn small primary" id="ssh-user-add">添加用户</button>
+                <button class="btn small" id="ssh-user-refresh">刷新</button>
+              </div>
+              <table class="dock-table">
+                <thead><tr><th>用户名</th><th>用户ID</th><th>状态</th><th>主目录</th><th>Shell</th><th>操作</th></tr></thead>
+                <tbody id="ssh-user-tbody"></tbody>
+              </table>
+              <div class="fw-empty" id="ssh-user-empty" hidden>暂无用户</div>
+            </div>
+
+            <!-- 登录日志 -->
+            <div id="ssh-pane-logs" hidden>
+              <div class="fw-toolbar">
+                <button class="btn small" id="ssh-log-refresh">刷新</button>
+                <span class="ssh-set-hint" id="ssh-log-hint"></span>
+              </div>
+              <table class="dock-table">
+                <thead><tr><th>时间</th><th>用户</th><th>来源IP</th><th>方式</th><th>结果</th></tr></thead>
+                <tbody id="ssh-log-tbody"></tbody>
+              </table>
+              <div class="fw-empty" id="ssh-log-empty" hidden>暂无登录记录</div>
+            </div>
+          </div>
+
+          <!-- fail2ban 防攻击 -->
+          <div class="card" id="f2b-card" hidden>
+            <div class="fw-topbar">
+              <span class="mon-label">fail2ban 服务</span>
+              <input type="checkbox" class="lp-switch" id="f2b-switch" />
+              <span class="ssh-badge ok" id="f2b-badge" hidden>服务运行中</span>
+              <span class="mon-hint" id="f2b-state"></span>
+              <span style="flex:1"></span>
+              <button class="btn small" id="f2b-logs">日志</button>
+              <button class="btn small" id="f2b-refresh">刷新</button>
+            </div>
+            <div class="form-hint" style="padding:8px 14px 0">为常用服务部署防暴力破解防护：同一 IP 在检测时间内失败达到设定次数后自动封禁。开启前请确认对应服务已安装且日志路径正确。</div>
+            <div id="f2b-jails"></div>
+          </div>
+
+          <!-- 软件源 -->
+          <div class="card" id="repo-card" hidden>
+            <div class="repo-info" id="repo-info">加载中...</div>
+            <div class="repo-mirrors" id="repo-mirrors"></div>
+            <div class="task-toolbar">
+              <button class="btn small primary" id="repo-apply">切换到选中源</button>
+              <button class="btn small" id="repo-restore">恢复系统默认源</button>
+              <button class="btn small" id="repo-cache">刷新软件源缓存</button>
+              <span class="file-gap"></span>
+              <span class="log-stat" id="repo-stat"></span>
+            </div>
+            <pre class="log-viewer" id="repo-out" style="height:24vh" hidden></pre>
+          </div>
+        </section>
+
+        <!-- ============ 文件 ============ -->
+        <section id="page-file" class="page" hidden>
+          <div class="file-tabs" id="file-tabs"></div>
+
+          <div class="card file-card">
+            <div class="file-crumbbar">
+              <button class="file-icobtn" id="file-back" title="返回上一级"><svg><use href="#i-back"/></svg></button>
+              <div class="file-crumb" id="file-crumb"></div>
+              <button class="file-icobtn" id="file-refresh" title="刷新"><svg><use href="#i-refresh"/></svg></button>
+              <span class="file-gap"></span>
+              <input type="text" class="dock-search file-search" id="file-search" placeholder="搜索文件/目录" />
+              <label class="file-sub"><input type="checkbox" id="file-search-sub" />包含子目录</label>
+              <button class="btn small" id="file-search-btn">搜索</button>
+              <button class="btn small" id="file-search-clear" hidden>返回列表</button>
+            </div>
+
+            <div class="file-toolbar">
+              <div class="file-drop">
+                <button class="btn small" id="file-upload">上传 ▾</button>
+                <div class="file-menu" id="file-up-menu" hidden>
+                  <div data-file-up="file">上传文件</div>
+                  <div data-file-up="dir">上传目录（含子目录）</div>
+                </div>
+              </div>
+              <button class="btn small" id="file-download">下载</button>
+              <div class="file-drop">
+                <button class="btn small primary" id="file-new">新建 ▾</button>
+                <div class="file-menu" id="file-new-menu" hidden>
+                  <div data-file-new="dir">新建目录</div>
+                  <div data-file-new="file">新建空文件</div>
+                </div>
+              </div>
+              <button class="btn small" id="file-del">删除选中</button>
+              <div class="file-drop">
+                <button class="btn small" id="file-more">更多功能 ▾</button>
+                <div class="file-menu" id="file-more-menu" hidden>
+                  <div data-file-more="copy">复制到…</div>
+                  <div data-file-more="move">移动到…</div>
+                  <div data-file-more="chmod">修改权限…</div>
+                  <div data-file-more="sum">计算全部大小</div>
+                </div>
+              </div>
+              <span class="file-disk" id="file-disk"></span>
+              <span class="file-gap"></span>
+              <button class="btn small" id="file-view-list">列表</button>
+              <button class="btn small" id="file-view-grid">网格</button>
+            </div>
+
+            <div class="file-list-wrap" id="file-list-wrap">
+              <table class="dock-table file-table" id="file-table">
+                <thead>
+                  <tr>
+                    <th class="file-chk"><input type="checkbox" id="file-chk-all" title="全选" /></th>
+                    <th class="file-sortable" data-fsort="name">文件名称</th>
+                    <th>权限/所有者</th>
+                    <th class="file-sortable" data-fsort="size">大小</th>
+                    <th class="file-sortable" data-fsort="mtime">修改时间</th>
+                    <th>备注</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="file-tbody"></tbody>
+              </table>
+              <div class="file-grid" id="file-grid" hidden></div>
+              <div class="fw-empty" id="file-empty" hidden>
+                <div class="fw-empty-icon">📂</div>
+                <div class="fw-empty-text" id="file-empty-text">目录为空</div>
+              </div>
+            </div>
+
+            <div class="file-foot">
+              <span class="file-stat" id="file-stat">共 0 个目录，0 个文件</span>
+              <span class="file-gap"></span>
+              <div class="dock-pager" id="file-pager"></div>
+              <select class="mini-select" id="file-page-size">
+                <option value="100">100条/页</option>
+                <option value="500" selected>500条/页</option>
+                <option value="1000">1000条/页</option>
+              </select>
+              <span class="file-stat" id="file-total">共 0 条</span>
+            </div>
+          </div>
+
+          <input type="file" id="file-up-input" multiple hidden />
+          <input type="file" id="file-up-dir-input" webkitdirectory directory multiple hidden />
+        </section>
+
+        <!-- ============ 日志 ============ -->
+        <section id="page-log" class="page" hidden>
+          <div class="docker-subnav" id="log-subnav">
+            <button data-logtab="web" class="active">网站日志</button>
+            <button data-logtab="ssh">SSH登录日志</button>
+            <button data-logtab="sys">系统操作日志</button>
+          </div>
+
+          <!-- 网站日志 -->
+          <div class="card log-card" id="log-web-card">
+            <div class="log-topbar">
+              <span class="mon-label">网站</span>
+              <select class="set-input log-site" id="log-site"></select>
+              <select class="mini-select" id="log-kind">
+                <option value="access">访问日志</option>
+                <option value="error">错误日志</option>
+              </select>
+              <span class="log-path" id="log-path"></span>
+              <span class="file-gap"></span>
+              <button class="btn small" id="log-web-refresh">刷新</button>
+              <button class="btn small" id="log-web-export">导出</button>
+              <button class="btn small" id="log-web-clear">清空</button>
+            </div>
+            <div class="log-filterbar">
+              <span class="mon-label">开始</span>
+              <input type="date" class="mini-select log-date" id="log-from" />
+              <span class="mon-label">结束</span>
+              <input type="date" class="mini-select log-date" id="log-to" />
+              <input type="text" class="dock-search log-kw" id="log-kw" placeholder="请输入搜索关键字（如 IP、路径、状态码）" />
+              <button class="btn small primary" id="log-search">查询</button>
+              <select class="mini-select" id="log-lines">
+                <option value="500">500行</option>
+                <option value="1000" selected>1000行</option>
+                <option value="3000">3000行</option>
+              </select>
+              <span class="file-gap"></span>
+              <span class="log-stat" id="log-web-stat"></span>
+            </div>
+            <pre class="log-viewer" id="log-web-text">加载中...</pre>
+          </div>
+
+          <!-- SSH 登录日志 -->
+          <div class="card log-card" id="log-ssh-card" hidden>
+            <div class="log-filterbar">
+              <span class="mon-label">结果</span>
+              <select class="mini-select" id="log-ssh-result">
+                <option value="">全部</option>
+                <option value="ok">成功</option>
+                <option value="fail">失败</option>
+              </select>
+              <input type="text" class="dock-search log-kw" id="log-ssh-kw" placeholder="过滤用户 / 来源IP" />
+              <button class="btn small primary" id="log-ssh-refresh">刷新</button>
+              <button class="btn small" id="log-ssh-export">导出</button>
+              <span class="file-gap"></span>
+              <span class="log-stat" id="log-ssh-stat"></span>
+            </div>
+            <pre class="log-viewer" id="log-ssh-text">加载中...</pre>
+          </div>
+
+          <!-- 系统操作日志 -->
+          <div class="card log-card" id="log-sys-card" hidden>
+            <div class="log-filterbar">
+              <span class="mon-label">来源</span>
+              <select class="mini-select" id="log-src">
+                <option value="op">面板操作日志</option>
+                <option value="sys">系统日志（journalctl）</option>
+              </select>
+              <span class="log-date-wrap" id="log-sys-date-wrap" hidden>
+                <span class="mon-label">开始</span>
+                <input type="date" class="mini-select log-date" id="log-sys-from" />
+                <span class="mon-label">结束</span>
+                <input type="date" class="mini-select log-date" id="log-sys-to" />
+              </span>
+              <input type="text" class="dock-search log-kw" id="log-sys-kw" placeholder="请输入搜索关键字" />
+              <button class="btn small primary" id="log-sys-search">查询</button>
+              <button class="btn small" id="log-sys-export">导出</button>
+              <span class="file-gap"></span>
+              <span class="log-stat" id="log-sys-stat"></span>
+            </div>
+            <pre class="log-viewer" id="log-sys-text">加载中...</pre>
+          </div>
+        </section>
+
+        <!-- ============ 计划任务 / 脚本库 ============ -->
+        <section id="page-task" class="page" hidden>
+          <div class="docker-subnav" id="task-subnav">
+            <button data-tasktab="task" class="active">计划任务</button>
+            <button data-tasktab="script">脚本库</button>
+          </div>
+
+          <!-- 计划任务 -->
+          <div class="card task-card" id="task-list-card">
+            <div class="task-toolbar">
+              <button class="btn small primary" id="task-add">添加任务</button>
+              <button class="btn small" id="task-refresh">刷新</button>
+              <span class="file-gap"></span>
+              <select class="mini-select" id="task-cat-filter"><option value="">全部分类</option></select>
+              <input type="text" class="dock-search" id="task-search" placeholder="搜索任务名称" />
+            </div>
+            <table class="dock-table task-table">
+              <thead><tr>
+                <th class="file-chk"><input type="checkbox" id="task-chk-all" /></th>
+                <th>任务名称</th><th>分类</th><th>状态</th><th>执行周期</th>
+                <th>上次执行时间</th><th>上次结果</th><th>操作</th>
+              </tr></thead>
+              <tbody id="task-tbody"></tbody>
+            </table>
+            <div class="fw-empty" id="task-empty" hidden>
+              <div class="fw-empty-icon">🗓</div>
+              <div class="fw-empty-text">暂无计划任务，点击「添加任务」创建</div>
+            </div>
+            <div class="file-foot">
+              <select class="mini-select" id="task-batch-op">
+                <option value="">批量操作</option>
+                <option value="enable">启用选中</option>
+                <option value="disable">停用选中</option>
+                <option value="del">删除选中</option>
+              </select>
+              <button class="btn small primary" id="task-batch-run">批量操作</button>
+              <span class="file-gap"></span>
+              <div class="dock-pager" id="task-pager"></div>
+              <select class="mini-select" id="task-page-size">
+                <option value="20" selected>20条/页</option>
+                <option value="50">50条/页</option>
+              </select>
+              <span class="file-stat" id="task-total">共 0 条</span>
+            </div>
+          </div>
+
+          <!-- 脚本库 -->
+          <div class="card task-card" id="script-list-card" hidden>
+            <div class="task-cats" id="script-cats"></div>
+            <div class="task-toolbar">
+              <button class="btn small primary" id="script-add">创建脚本</button>
+              <button class="btn small" id="script-seed">导入常用脚本</button>
+              <button class="btn small" id="script-refresh">刷新</button>
+              <span class="file-gap"></span>
+              <input type="text" class="dock-search" id="script-search" placeholder="搜索脚本名称" />
+            </div>
+            <table class="dock-table task-table">
+              <thead><tr>
+                <th>名称</th><th>类型</th><th>返回类型</th><th>备注</th>
+                <th>创建时间</th><th>上次执行时间</th><th>操作</th>
+              </tr></thead>
+              <tbody id="script-tbody"></tbody>
+            </table>
+            <div class="fw-empty" id="script-empty" hidden>
+              <div class="fw-empty-icon">📜</div>
+              <div class="fw-empty-text">暂无脚本，点击「创建脚本」添加</div>
+            </div>
+            <div class="file-foot">
+              <span class="file-gap"></span>
+              <div class="dock-pager" id="script-pager"></div>
+              <span class="file-stat" id="script-total">共 0 条</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 终端 ============ -->
+        <section id="page-terminal" class="page" hidden>
+          <div class="term-tabs" id="term-tabs"></div>
+          <div class="card term-card">
+            <div class="term-body" id="term-body">
+              <div class="term-empty" id="term-empty">点击下方「新建终端」开始，直接复用当前 SSH 登录账户</div>
+            </div>
+            <div class="term-foot">
+              <button class="btn small primary" id="term-new">新建终端</button>
+              <span class="term-hint">自动适配窗口大小 · Ctrl+C 中断当前命令 · Ctrl+D 结束会话</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 添加 HTML 项目弹窗 -->
+  <div class="modal-mask" id="site-html-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">添加 HTML 项目</div>
+      <div class="modal-body">
+        <div class="form-row"><label>* 项目名称</label><input type="text" id="html-name" placeholder="字母/数字/下划线/连字符" /></div>
+        <div class="form-row"><label>* 绑定域名</label><textarea id="html-domains" rows="4" placeholder="每行一个域名，不要带端口（当前固定 80 端口）&#10;例如 www.domain.com"></textarea></div>
+        <div class="form-row"><label>备注</label><input type="text" id="html-note" placeholder="可选" /></div>
+        <div class="form-hint">根目录为 /Lpanel/wwwroot/项目名称，创建后可在站点设置的「网站目录」里拖放上传、下载、编辑、删除网站文件</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="site-html-modal">取消</button>
+        <button class="btn primary" id="html-save">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加反向代理弹窗 -->
+  <div class="modal-mask" id="site-proxy-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">添加反向代理项目</div>
+      <div class="modal-body">
+        <div class="form-row"><label>* 项目名称</label><input type="text" id="proxy-name" placeholder="字母/数字/下划线/连字符" /></div>
+        <div class="form-row"><label>* 绑定域名</label><textarea id="proxy-domains" rows="4" placeholder="每行一个域名，不要带端口（当前固定 80 端口）&#10;支持泛解析 *.domain.com"></textarea></div>
+        <div class="form-row">
+          <label>* 目标</label>
+          <select id="proxy-target-type" style="width:110px;flex:none"><option value="url">URL地址</option><option value="unix">UNIX</option></select>
+          <input type="text" id="proxy-target" placeholder="http://127.0.0.1:8060" />
+        </div>
+        <div class="form-row"><label>* 发送域名(host)</label><input type="text" id="proxy-host" value="$http_host" /></div>
+        <div class="form-row"><label>备注</label><input type="text" id="proxy-note" placeholder="可选" /></div>
+        <div class="form-hint">目标为后端服务地址，如 http://127.0.0.1:15700 或 UNIX 路径 /tmp/panel.sock；发送域名默认保持 $http_host 即可</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="site-proxy-modal">取消</button>
+        <button class="btn primary" id="proxy-save">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 站点设置弹窗（左 tab：域名管理/网站目录/配置文件） -->
+  <div class="modal-mask" id="site-settings-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="site-settings-title">站点修改</div>
+      <div class="settings-body">
+        <div class="settings-nav" id="settings-nav">
+          <button class="active" data-tab="domains">域名管理</button>
+          <button data-tab="proxy" id="settings-tab-proxy">反向代理</button>
+          <button data-tab="ssl">SSL</button>
+          <button data-tab="dir">网站目录</button>
+          <button data-tab="conf">配置文件</button>
+        </div>
+        <div class="settings-content">
+          <div class="settings-pane" id="pane-domains">
+            <div class="form-row"><label>绑定域名</label><textarea id="settings-domains" rows="6"></textarea></div>
+            <div class="form-hint">每行一个域名，不要带端口（当前固定 80 端口）；保存后 nginx 自动校验并重载</div>
+            <div class="pane-foot"><button class="btn primary" id="settings-domains-save">保存</button></div>
+          </div>
+          <div class="settings-pane" id="pane-proxy" hidden>
+            <div class="fm-toolbar">
+              <button class="btn small primary" id="proxy-add">添加反向代理</button>
+              <button class="btn small" id="proxy-refresh">刷新</button>
+            </div>
+            <div class="fm-drop" style="max-height:44vh">
+              <table class="fm-table">
+                <thead><tr><th>名称</th><th>代理目录</th><th>目标 URL</th><th>缓存</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody id="proxy-tbody"></tbody>
+              </table>
+              <div class="fm-empty" id="proxy-empty" hidden>暂无反向代理规则，点击「添加反向代理」创建</div>
+            </div>
+            <div class="form-hint">访问代理目录时，请求会被转发到目标 URL；规则保存在站点配置中，nginx 自动校验后生效</div>
+          </div>
+          <div class="settings-pane" id="pane-ssl" hidden>
+            <div class="ssl-state" id="ssl-state"></div>
+            <div class="form-row"><label>部署方式</label>
+              <select id="ssl-cert-select"><option value="">-- 从证书夹选择证书 --</option></select>
+              <button class="btn small" id="ssl-manage" style="margin-left:8px">管理证书夹</button>
+            </div>
+            <div class="form-row"><label>强制 HTTPS</label><input type="checkbox" id="ssl-force" /> <span class="form-hint-inline">开启后 HTTP 请求自动 301 跳转到 HTTPS</span></div>
+            <div class="form-row"><label>私钥(KEY)</label><textarea id="ssl-key" rows="7" spellcheck="false" placeholder="粘贴 -----BEGIN PRIVATE KEY----- 开头的私钥内容"></textarea></div>
+            <div class="form-row"><label>证书(PEM)</label><textarea id="ssl-pem" rows="7" spellcheck="false" placeholder="粘贴证书内容（fullchain.pem = 域名证书 + 中间证书链）"></textarea></div>
+            <div class="pane-foot">
+              <button class="btn primary" id="ssl-save">保存并部署</button>
+              <button class="btn" id="ssl-close-btn">关闭 SSL</button>
+            </div>
+            <div class="form-hint">
+              · 粘贴 KEY 和 PEM 后点「保存并部署」：内容先存入证书夹（名称自动取域名）再部署到本站点<br />
+              · 从证书夹选择证书时无需再粘贴，直接点「保存并部署」<br />
+              · PEM 请用完整证书链（域名证书 + 中间证书拼在一起），否则部分浏览器提示证书链不完整
+            </div>
+          </div>
+          <div class="settings-pane" id="pane-dir" hidden>
+            <div class="fm-toolbar">
+              <button class="btn small" id="fm-up" title="返回上级目录">↑ 上级</button>
+              <button class="btn small" id="fm-refresh" title="刷新列表">刷新</button>
+              <button class="btn small" id="fm-newdir">新建目录</button>
+              <button class="btn small primary" id="fm-upload">上传文件</button>
+              <input type="file" id="fm-file-input" multiple hidden />
+            </div>
+            <div class="fm-crumb" id="fm-crumb">/</div>
+            <div class="fm-drop" id="fm-drop">
+              <table class="fm-table">
+                <thead><tr><th>名称</th><th>大小</th><th>修改时间</th><th>操作</th></tr></thead>
+                <tbody id="fm-tbody"></tbody>
+              </table>
+              <div class="fm-empty" id="fm-empty" hidden>目录为空，拖入文件即可上传</div>
+              <div class="fm-drop-hint" id="fm-drop-hint">松开鼠标上传到此目录</div>
+            </div>
+            <div class="form-hint" id="fm-root-hint">支持拖放上传；点击文件夹进入，文件可下载、编辑、删除</div>
+          </div>
+          <div class="settings-pane" id="pane-conf" hidden>
+            <textarea id="settings-conf" class="conf-editor" rows="16" spellcheck="false"></textarea>
+            <div class="pane-foot"><button class="btn primary" id="settings-conf-save">保存并重载</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="site-settings-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 反向代理规则编辑弹窗 -->
+  <div class="modal-mask" id="proxy-rule-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="proxy-rule-title">添加反向代理</div>
+      <div class="modal-body">
+        <div class="form-row"><label>* 代理名称</label><input type="text" id="pr-name" placeholder="api" /></div>
+        <div class="form-row"><label>缓存时间</label><span class="pr-inline"><input type="number" id="pr-cache-min" value="1" min="1" max="1440" /> 分钟</span></div>
+        <div class="form-row"><label>代理目录</label><input type="text" id="pr-path" placeholder="/api/" /></div>
+        <div class="form-row"><label>* 目标 URL</label><input type="text" id="pr-target" placeholder="http://127.0.0.1:8086/" /></div>
+        <div class="form-row"><label>* 发送域名</label><input type="text" id="pr-host" value="$http_host" /></div>
+        <div class="form-row"><label>内容替换</label><button class="btn small" type="button" id="pr-add-rep">+ 添加内容替换</button></div>
+        <div id="pr-reps"></div>
+        <div class="form-hint">
+          · 代理名称：字母、数字、下划线、连字符（1~64 位），不可重复<br />
+          · 代理目录：访问该目录时转发到目标 URL<br />
+          · 发送域名：传递到后端服务的 Host 头，默认保持 $http_host<br />
+          · 缓存时间：留空或 0 表示不缓存，最多 1440 分钟<br />
+          · 内容替换：需 nginx 支持 sub_filter 模块（安装/升级后可用），最多 3 条<br />
+          · 新规则保存后自动启用，停用/启用在列表中操作
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="proxy-rule-modal">取消</button>
+        <button class="btn primary" id="pr-save">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 反向代理规则配置文件编辑弹窗 -->
+  <div class="modal-mask" id="proxy-conf-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="proxy-conf-title">规则配置文件</div>
+      <div class="modal-body">
+        <textarea id="proxy-conf-text" class="conf-editor" rows="16" spellcheck="false"></textarea>
+        <div class="form-hint">直接编辑该规则生成的 location 配置；保存前 nginx -t 校验，失败自动还原。注意：之后在规则列表修改该规则会覆盖此处手工编辑</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="proxy-conf-modal">取消</button>
+        <button class="btn primary" id="proxy-conf-save">保存并重载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SSL 证书夹弹窗 -->
+  <div class="modal-mask" id="ssl-certs-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="ssl-certs-title">SSL 证书夹</div>
+      <div class="modal-body">
+        <div class="fm-toolbar">
+          <button class="btn small primary" id="ssl-cert-add">添加证书</button>
+          <button class="btn small" id="ssl-cert-issue">申请证书</button>
+          <select id="ssl-cert-filter" class="fm-filter">
+            <option value="all">全部证书</option>
+            <option value="valid">有效（30 天以上）</option>
+            <option value="soon">30 天内到期</option>
+            <option value="expired">已过期</option>
+          </select>
+          <button class="btn small" id="ssl-cert-batch-del">删除选中</button>
+          <button class="btn small" id="ssl-cert-refresh">刷新</button>
+        </div>
+        <div class="form-hint-inline" id="ssl-acme-info" style="margin-bottom:6px"></div>
+        <div class="fm-drop" style="max-height:38vh">
+          <table class="fm-table">
+            <thead><tr><th class="fm-check"><input type="checkbox" id="sc-check-all" /></th><th>名称</th><th>状态</th><th>域名</th><th>颁发者</th><th>有效期至</th><th>操作</th></tr></thead>
+            <tbody id="ssl-certs-tbody"></tbody>
+          </table>
+          <div class="fm-empty" id="ssl-certs-empty" hidden>证书夹为空，点击「添加证书」粘贴 KEY 和 PEM</div>
+        </div>
+        <div id="ssl-cert-form" hidden>
+          <div class="form-row"><label>* 证书名称</label><input type="text" id="sc-name" placeholder="字母数字下划线连字符点号，如 example.com" /></div>
+          <div class="form-row"><label>私钥(KEY)</label><textarea id="sc-key" rows="7" spellcheck="false" placeholder="-----BEGIN PRIVATE KEY-----"></textarea></div>
+          <div class="form-row"><label>证书(PEM)</label><textarea id="sc-pem" rows="7" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----（完整证书链）"></textarea></div>
+          <div class="pane-foot">
+            <button class="btn primary" id="sc-save">保存</button>
+            <button class="btn" id="sc-cancel">取消</button>
+          </div>
+          <div class="form-hint">保存时自动校验私钥与证书是否配对；同名证书会被覆盖</div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="top-btn" data-close="ssl-certs-modal">关闭</button></div>
+    </div>
+  </div>
+
+  <!-- 申请 SSL 证书弹窗 -->
+  <div class="modal-mask" id="ssl-issue-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">申请 SSL 证书（Let's Encrypt）</div>
+      <div class="modal-body">
+        <div class="form-row"><label>* 验证站点</label><select id="issue-site"></select></div>
+        <div class="form-row"><label>* 域名</label><textarea id="issue-domains" rows="3" placeholder="每行一个，第一个为主域名&#10;如 example.com&#10;www.example.com"></textarea></div>
+        <div class="form-row"><label>邮箱</label><input type="text" id="issue-email" placeholder="用于到期提醒（可留空）" /></div>
+        <div class="form-hint">
+          · 使用 HTTP 文件验证：要求域名已解析到本服务器且 80 端口公网可访问<br />
+          · 签发成功后自动保存到证书夹，acme.sh 定时任务在到期前自动续签并重载 nginx<br />
+          · 泛域名（*.xxx.com）需要 DNS 验证，暂不支持；局域网域名无法通过 CA 验证
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="ssl-issue-modal">取消</button>
+        <button class="btn primary" id="issue-start">开始申请</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 证书申请/续签进度弹窗 -->
+  <div class="modal-mask" id="ssl-issue-progress-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="ssl-issue-progress-title">证书申请进度</div>
+      <div class="modal-body">
+        <pre id="ssl-issue-log" class="install-log">准备中...</pre>
+        <div class="form-hint">签发成功后证书自动保存到 /Lpanel/ssl；acme.sh 定时任务每天检查，到期前自动续签并重载 nginx</div>
+      </div>
+      <div class="modal-footer"><button class="top-btn" data-close="ssl-issue-progress-modal">后台运行</button></div>
+    </div>
+  </div>
+
+  <!-- 站点文本文件编辑弹窗 -->
+  <div class="modal-mask" id="file-edit-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="file-edit-title">编辑文件</div>
+      <div class="modal-body">
+        <textarea id="file-edit-text" class="conf-editor" rows="18" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="file-edit-modal">取消</button>
+        <button class="btn primary" id="file-edit-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- nginx 主配置弹窗 -->
+  <div class="modal-mask" id="main-conf-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="main-conf-title">nginx 主配置</div>
+      <div class="modal-body">
+        <textarea id="main-conf-text" class="conf-editor" rows="18" spellcheck="false"></textarea>
+        <div class="form-hint">保存前会自动 nginx -t 校验，校验失败自动还原备份，不影响正在运行的站点</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="main-conf-modal">取消</button>
+        <button class="btn primary" id="main-conf-save">保存并重载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- nginx 编译安装进度弹窗 -->
+  <div class="modal-mask" id="nginx-install-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="nginx-install-title">Nginx 编译安装进度</div>
+      <div class="modal-body">
+        <pre id="install-log" class="install-log">准备中...</pre>
+        <div class="form-hint">源码编译安装到 /Lpanel/nginx（独立于系统自带 nginx），注册 systemd 服务开机自启；升级时站点配置自动保留</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="nginx-install-modal" id="install-close">后台运行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 容器日志弹窗 -->
+  <div class="modal-mask" id="docker-log-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="docker-log-title">容器日志</div>
+      <div class="modal-body">
+        <pre id="docker-log-text" class="install-log" style="max-height:52vh">加载中...</pre>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-log-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加防火墙端口规则弹窗（对齐宝塔字段） -->
+  <div class="modal-mask" id="fw-rule-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">添加端口规则</div>
+      <div class="modal-body">
+        <div class="form-row"><label>协议</label>
+          <select id="fw-rule-proto" class="set-input">
+            <option value="">全部</option>
+            <option value="tcp">TCP</option>
+            <option value="udp">UDP</option>
+          </select>
+        </div>
+        <div class="form-row"><label><i class="req">*</i> 端口</label><input type="text" id="fw-rule-port" placeholder="请输入端口" /><span class="form-hint-inline">必填，1-65535</span></div>
+        <div class="form-row"><label>来源</label>
+          <select id="fw-rule-src-sel" class="set-input" style="max-width:150px">
+            <option value="all">所有IP</option>
+            <option value="spec">指定IP</option>
+          </select>
+          <input type="text" id="fw-rule-source" placeholder="IP 或网段，如 192.168.1.0/24" hidden />
+        </div>
+        <div class="form-row"><label>策略</label>
+          <select id="fw-rule-action" class="set-input">
+            <option value="allow">放行</option>
+            <option value="deny">拒绝</option>
+            <option value="limit">限制（防暴力破解）</option>
+          </select>
+        </div>
+        <div class="form-row"><label>方向</label>
+          <select id="fw-rule-dir" class="set-input">
+            <option value="in">入站(默认)</option>
+            <option value="out">出站</option>
+          </select>
+        </div>
+        <div class="form-row"><label>备注</label><input type="text" id="fw-rule-comment" placeholder="请填写备注，可为空" /></div>
+        <div class="fw-modal-tips">
+          <li>支持添加多个端口，如: 80,88</li>
+          <li>支持添加多个端口范围，如: 80,88,90-99,110-120</li>
+          <li>默认配置下防火墙无法管理Docker容器端口</li>
+          <li>此操作将重载防火墙，未持久化的 iptables 规则会清空，请先备份保存！</li>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="fw-rule-modal">取消</button>
+        <button class="top-btn primary" id="fw-rule-save">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加IP规则弹窗 -->
+  <div class="modal-mask" id="fw-ip-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">添加IP规则</div>
+      <div class="modal-body">
+        <div class="form-row fw-ip-row"><label><i class="req">*</i> IP</label><textarea id="fw-ip-list" rows="5" placeholder="请输入IP地址"></textarea></div>
+        <div class="form-row"><label>策略</label>
+          <select id="fw-ip-action" class="set-input">
+            <option value="allow">放行</option>
+            <option value="deny">拒绝</option>
+          </select>
+        </div>
+        <div class="form-row"><label>方向</label>
+          <select id="fw-ip-dir" class="set-input">
+            <option value="in">入站(默认)</option>
+            <option value="out">出站</option>
+          </select>
+        </div>
+        <div class="form-row"><label>备注</label><input type="text" id="fw-ip-comment" placeholder="可为空" /></div>
+        <div class="fw-modal-tips">
+          <li>支持添加IP: 如果添加多个IP请用","隔开</li>
+          <li>支持添加IP段如: 192.168.0.0/24</li>
+          <li>此操作将重载防火墙，未持久化的 iptables 规则会清空，请先备份保存！</li>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="fw-ip-modal">取消</button>
+        <button class="top-btn primary" id="fw-ip-save">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- fail2ban jail 配置弹窗 -->
+  <div class="modal-mask" id="f2b-cfg-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title" id="f2b-cfg-title">防护配置</div>
+      <div class="modal-body">
+        <div class="form-row"><label>端口</label><input type="text" id="f2b-cfg-port" placeholder="如 22 或 http,https 或 6379" /><span class="form-hint-inline">服务监听端口，多个逗号分隔</span></div>
+        <div class="form-row"><label>日志路径</label><input type="text" id="f2b-cfg-logpath" placeholder="如 /var/log/nginx/error.log" /><span class="form-hint-inline">SSH 留空自动使用系统日志</span></div>
+        <div class="form-row"><label>最大失败次数</label><input type="text" id="f2b-cfg-maxretry" value="5" /><span class="form-hint-inline">达到此次数后封禁</span></div>
+        <div class="form-row"><label>检测时间(秒)</label><input type="text" id="f2b-cfg-findtime" value="600" /></div>
+        <div class="form-row"><label>封禁时长(秒)</label><input type="text" id="f2b-cfg-bantime" value="600" /><span class="form-hint-inline">86400=1天，2592000=30天</span></div>
+        <div class="form-hint">保存后自动重载 fail2ban 生效</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="f2b-cfg-modal">取消</button>
+        <button class="top-btn primary" id="f2b-cfg-save">保存并开启</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- fail2ban 封禁列表弹窗 -->
+  <div class="modal-mask" id="f2b-ban-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title" id="f2b-ban-title">封禁列表</div>
+      <div class="modal-body">
+        <div id="f2b-ban-list" class="f2b-ban-list"></div>
+        <div class="form-hint" id="f2b-ban-empty" hidden>当前没有封禁的 IP</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="f2b-ban-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SSH 查看密钥弹窗 -->
+  <div class="modal-mask" id="ssh-key-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title">Root公钥（/root/.ssh/authorized_keys）</div>
+      <div class="modal-body">
+        <textarea id="ssh-key-text" rows="10" readonly class="fm-editor" placeholder="未配置公钥"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" id="ssh-key-copy">复制</button>
+        <button class="top-btn" data-close="ssh-key-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SSH 添加用户弹窗 -->
+  <div class="modal-mask" id="ssh-user-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">添加用户</div>
+      <div class="modal-body">
+        <div class="form-row"><label><span class="req">*</span> 用户名</label><input type="text" id="ssh-user-name" placeholder="字母开头，字母/数字/./-/_，不超过32位" /></div>
+        <div class="form-row"><label><span class="req">*</span> 密码</label><input type="password" id="ssh-user-pass" placeholder="至少6位，建议复杂密码" autocomplete="new-password" /></div>
+        <div class="form-row"><label>Shell</label>
+          <select id="ssh-user-shell" class="set-input">
+            <option value="">系统默认</option>
+            <option value="/bin/bash">/bin/bash</option>
+            <option value="/bin/sh">/bin/sh</option>
+          </select>
+        </div>
+        <div class="form-hint">将创建同名家目录（useradd -m），密码至少 6 位</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="ssh-user-modal">取消</button>
+        <button class="top-btn primary" id="ssh-user-save">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- fail2ban 日志弹窗 -->
+  <div class="modal-mask" id="ssh-f2b-log-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title">fail2ban 日志（最近120行）</div>
+      <div class="modal-body">
+        <pre id="ssh-f2b-log-text" class="install-log" style="max-height:52vh">加载中...</pre>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="ssh-f2b-log-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 计划任务 添加/编辑 弹窗 -->
+  <div class="modal-mask" id="task-modal" hidden>
+    <div class="modal-box task-modal-box">
+      <div class="modal-title" id="task-modal-title">添加计划任务</div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>任务类型</label>
+          <select class="set-input" id="task-type">
+            <option value="shell">Shell脚本</option>
+            <option value="python">Python脚本</option>
+          </select>
+        </div>
+        <div class="form-row"><label>* 任务名称</label><input type="text" id="task-name" placeholder="请输入计划任务名称" /></div>
+        <div class="form-row">
+          <label>执行周期</label>
+          <div class="task-period-row">
+            <select class="mini-select" id="task-period">
+              <option value="daily">每天</option>
+              <option value="nday">每隔</option>
+              <option value="weekly">每周</option>
+              <option value="monthly">每月</option>
+              <option value="nhour">每隔</option>
+              <option value="nmin">每隔</option>
+            </select>
+            <span id="task-period-unit-wrap"><input type="text" class="task-num" id="task-period-n" value="1" /><span id="task-period-unit">天</span></span>
+            <input type="text" class="task-num" id="task-hour" value="1" />
+            <span>小时</span>
+            <input type="text" class="task-num" id="task-min" value="30" />
+            <span>分钟</span>
+            <span class="task-note" id="task-period-text"></span>
+          </div>
+        </div>
+        <div class="form-row"><label>执行用户</label><input type="text" id="task-user" value="root" placeholder="默认 root" /></div>
+        <div class="form-row task-script-row has-head">
+          <label>* 脚本内容</label>
+          <div class="task-script-col">
+            <div class="task-script-head"><button class="btn small" id="task-pick-script">选择脚本</button></div>
+            <textarea id="task-content" class="task-edit-text" spellcheck="false" placeholder="请输入脚本内容"></textarea>
+          </div>
+        </div>
+        <div class="form-row"><label>进程锁</label>
+          <label class="task-lock"><input type="checkbox" id="task-lock" checked /> 开启进程锁（同一时间只跑一个实例）</label>
+        </div>
+        <div class="form-hint">温馨提示：为保证服务器安全，脚本中禁止使用 shutdown、init 0、mkfs、passwd、chpasswd、--stdin、mke2fs 等危险命令。</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="task-modal">取消</button>
+        <button class="btn primary" id="task-save">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 脚本库 编辑弹窗 -->
+  <div class="modal-mask" id="script-modal" hidden>
+    <div class="modal-box task-modal-box">
+      <div class="modal-title" id="script-modal-title">编辑脚本</div>
+      <div class="modal-body">
+        <div class="form-row"><label>* 名称</label><input type="text" id="script-name" placeholder="请输入脚本名称" /></div>
+        <div class="form-row">
+          <label>类型</label>
+          <select class="set-input" id="script-type">
+            <option value="shell">Shell</option>
+            <option value="python">Python</option>
+          </select>
+        </div>
+        <div class="form-row"><label>返回类型</label><input type="text" id="script-rettype" value="string" /></div>
+        <div class="form-row task-script-row">
+          <label>* 内容</label>
+          <div class="task-script-col">
+            <textarea id="script-content" class="task-edit-text" spellcheck="false" placeholder="请输入脚本内容"></textarea>
+          </div>
+        </div>
+        <div class="form-row"><label>备注</label><input type="text" id="script-note" placeholder="备注（可选）" /></div>
+        <div class="form-hint">当前仅支持 Python 与 Shell 脚本。Python 脚本可用 #!/bin/bash 或 #!/bin/sh 开头说明执行方式，未指定类型时默认按 Shell 执行。</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="script-modal">取消</button>
+        <button class="btn primary" id="script-save">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 执行日志 弹窗 -->
+  <div class="modal-mask" id="job-log-modal" hidden>
+    <div class="modal-box job-log-box">
+      <div class="modal-title" id="job-log-title">执行日志</div>
+      <div class="modal-body">
+        <table class="dock-table job-log-table">
+          <thead><tr><th style="width:150px">执行时间</th><th style="width:80px">耗时</th><th style="width:100px">执行结果</th><th>返回内容</th></tr></thead>
+          <tbody id="job-log-tbody"></tbody>
+        </table>
+        <div class="fw-empty" id="job-log-empty" hidden>
+          <div class="fw-empty-icon">🗂</div>
+          <div class="fw-empty-text">暂无数据</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="dock-pager" id="job-log-pager"></div>
+        <button class="top-btn" data-close="job-log-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文件页：文本编辑弹窗 -->
+  <div class="modal-mask" id="fs-edit-modal" hidden>
+    <div class="modal-box file-edit-box">
+      <div class="modal-title" id="fs-edit-title">编辑文件</div>
+      <div class="modal-body">
+        <textarea id="fs-edit-text" class="file-edit-text" spellcheck="false" placeholder="加载中..."></textarea>
+        <div class="form-hint" id="fs-edit-hint"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="fs-edit-modal">取消</button>
+        <button class="btn primary" id="fs-edit-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 容器详情弹窗 -->
+  <div class="modal-mask" id="ctn-modal" hidden>
+    <div class="modal-box ctn-modal-box">
+      <div class="modal-title ctn-title-bar"><span id="ctn-d-title">容器详情</span><button class="top-btn" data-close="ctn-modal">×</button></div>
+      <div class="ctn-layout">
+        <div class="ctn-side" id="ctn-side"></div>
+        <div class="ctn-main" id="ctn-main"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加存储卷弹窗 -->
+  <div class="modal-mask" id="docker-vol-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">添加存储卷</div>
+      <div class="modal-body">
+        <div class="form-row"><label>* 卷名</label><input type="text" id="docker-vol-create-name" placeholder="字母/数字/下划线/连字符/点（留空由 Docker 随机生成）" /></div>
+        <div class="form-hint">驱动固定 local；创建后可在容器编排/运行时以 卷名:/容器内路径 方式挂载</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-vol-modal">取消</button>
+        <button class="btn primary" id="docker-vol-create-run">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加网络弹窗 -->
+  <div class="modal-mask" id="docker-net-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">添加网络</div>
+      <div class="modal-body">
+        <div class="form-row"><label>* 网络名</label><input type="text" id="docker-net-create-name" placeholder="字母/数字/下划线/连字符/点" /></div>
+        <div class="form-row"><label>驱动</label>
+          <select id="docker-net-create-driver" style="width:160px;flex:none"><option value="bridge">bridge</option><option value="macvlan">macvlan</option><option value="overlay">overlay</option></select>
+        </div>
+        <div class="form-row"><label>ipv4网段</label><input type="text" id="docker-net-create-subnet" placeholder="可选，如 172.20.0.0/16" /></div>
+        <div class="form-row"><label>ipv4网关</label><input type="text" id="docker-net-create-gateway" placeholder="可选，如 172.20.0.1" /></div>
+        <div class="form-hint">不填网段/网关时由 Docker 自动分配；bridge 驱动适合绝大多数场景</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-net-modal">取消</button>
+        <button class="btn primary" id="docker-net-create-run">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 拉取镜像弹窗 -->
+  <div class="modal-mask" id="docker-pull-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">从仓库中获取镜像</div>
+      <div class="modal-body">
+        <div class="form-row"><label>* 镜像名</label><input type="text" id="docker-pull-name" placeholder="如 nginx 或 nginx:1.27（不带 tag 默认 latest）" /></div>
+        <div class="form-hint">从 Docker Hub 或服务器已配置的镜像仓库拉取；大镜像拉取耗时较长，请耐心等待</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-pull-modal">取消</button>
+        <button class="btn primary" id="docker-pull-run">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 日志切割设置弹窗 -->
+  <div class="modal-mask" id="docker-logopt-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">日志切割设置</div>
+      <div class="modal-body">
+        <div class="form-row"><label>单文件上限</label><input id="docker-logopt-size" placeholder="如 50m" /></div>
+        <div class="form-row"><label>保留份数</label><input id="docker-logopt-count" placeholder="如 3" /></div>
+        <div class="form-hint">对应 daemon.json 的 log-driver=json-file 与 log-opts（max-size / max-file），对新建容器生效</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-logopt-modal">取消</button>
+        <button class="btn primary" id="docker-logopt-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ipv6 地址配置弹窗 -->
+  <div class="modal-mask" id="docker-ipv6-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">ipv6 地址配置</div>
+      <div class="modal-body">
+        <div class="form-row"><label>ipv6 子网</label><input id="docker-ipv6-cidr" placeholder="如 fd00:dead:beef::/64，留空自动" /></div>
+        <div class="form-hint">对应 daemon.json 的 fixed-cidr-v6；启用或关闭 ipv6 后需要重启 docker</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-ipv6-modal">取消</button>
+        <button class="btn primary" id="docker-ipv6-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Docker 代理设置弹窗 -->
+  <div class="modal-mask" id="docker-proxy-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">Docker 代理设置</div>
+      <div class="modal-body">
+        <div class="form-row"><label>HTTP 代理</label><input id="docker-proxy-http" placeholder="http://192.168.1.1:7890" /></div>
+        <div class="form-row"><label>HTTPS 代理</label><input id="docker-proxy-https" placeholder="http://192.168.1.1:7890" /></div>
+        <div class="form-row"><label>NO 代理</label><input id="docker-proxy-no" placeholder="localhost,127.0.0.0/8" /></div>
+        <div class="form-hint">对应 daemon.json 的 proxies 配置，守护进程级代理（拉取/推送镜像走代理）</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-proxy-modal">取消</button>
+        <button class="btn primary" id="docker-proxy-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- daemon.json 配置文件编辑弹窗 -->
+  <div class="modal-mask" id="docker-daemon-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title">/etc/docker/daemon.json</div>
+      <div class="modal-body">
+        <textarea id="docker-daemon-text" class="install-log" style="min-height:46vh;background:var(--card);color:var(--text);white-space:pre;overflow:auto"></textarea>
+        <div class="form-hint">保存时自动校验 JSON 并备份原文件为 daemon.json.lpanel-bak</div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-daemon-modal">取消</button>
+        <button class="btn primary" id="docker-daemon-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 容器详情弹窗 -->
+  <div class="modal-mask" id="docker-ct-modal" hidden>
+    <div class="modal-box wide">
+      <div class="modal-title" id="docker-ct-title">容器详情</div>
+      <div class="modal-body">
+        <div class="kv-list dock-ct-kv" id="docker-ct-kv"></div>
+        <pre id="docker-ct-log" class="install-log" style="max-height:40vh">加载日志中...</pre>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" data-close="docker-ct-modal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加服务器弹窗 -->
+  <div class="modal-mask" id="server-modal" hidden>
+    <div class="modal-box">
+      <div class="modal-title" id="server-modal-title">添加服务器</div>
+      <div class="modal-body">
+        <div class="form-row"><label>服务器地址</label><input type="text" id="srv-host" placeholder="IP 或域名" /></div>
+        <div class="form-row"><label>端口</label><input type="text" id="srv-port" value="22" /></div>
+        <div class="form-row"><label>用户名</label><input type="text" id="srv-user" value="root" /></div>
+        <div class="form-row"><label>认证方式</label><select id="srv-auth"><option value="password">密码</option><option value="key">私钥</option></select></div>
+        <div class="form-row" id="srv-password-row"><label>密码</label><input type="password" id="srv-secret" placeholder="登录密码" /></div>
+        <div id="srv-key-area" hidden>
+          <div class="form-row"><label>私钥来源</label><select id="srv-key-source"><option value="content">粘贴内容</option><option value="path">本地路径</option></select></div>
+          <div class="form-row" id="srv-key-content-row"><label>私钥内容</label><textarea id="srv-key-content" rows="3" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea></div>
+          <div class="form-row" id="srv-key-path-row" hidden>
+            <label>私钥路径</label>
+            <input type="text" id="srv-key-path" placeholder="如 C:\Users\xhj\.ssh\id_rsa" />
+            <button class="btn small" id="srv-key-browse" title="选择本地私钥文件">浏览</button>
+            <input type="file" id="srv-key-file" hidden />
+          </div>
+          <div class="form-row"><label>密钥口令</label><input type="password" id="srv-passphrase" placeholder="私钥加密时填写，可选" /></div>
+        </div>
+        <div class="form-row"><label>备注</label><input type="text" id="srv-note" placeholder="可选，用于区分服务器" /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="top-btn" id="modal-cancel">取消</button>
+        <button class="btn primary" id="modal-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局忙碌遮罩：命令执行期间转圈并阻止一切交互 -->
+  <div class="busy-overlay" id="busy-overlay" hidden>
+    <div class="busy-box">
+      <div class="busy-spin"></div>
+      <div class="busy-text">正在执行，请稍候…</div>
+    </div>
+  </div>
+
+  <script src="vendor/xterm.js"></script>
+  <script src="vendor/addon-fit.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

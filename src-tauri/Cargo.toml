@@ -1,0 +1,26 @@
+[package]
+name = "lpanel"
+version = "0.9.0"
+edition = "2021"
+description = "Lpanel - 运行于客户机的 SSH 远程服务器管理面板"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 关闭默认 features：去掉 compression / common-controls-v6 / dynamic-acl 等用不到的能力
+tauri = { version = "2", default-features = false, features = ["wry"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# SSH 客户端：禁用默认 aws-lc-rs 后端（本机无 NASM），改用 ring
+russh = { version = "0.65", default-features = false, features = ["ring", "rsa"] }
+tokio = { version = "1", features = ["sync", "time", "rt"] }
+# 配置文件经 SSH 传输时用 base64 编码，避免 shell 转义问题
+base64 = "0.22"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
